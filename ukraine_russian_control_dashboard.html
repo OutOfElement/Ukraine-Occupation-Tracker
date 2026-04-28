@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Russian Control of Ukrainian Territory Dashboard, 2014-April 2026</title>
+<style>
+:root {
+  --bg:#0b1020;
+  --panel:#121933;
+  --panel-2:#0f1530;
+  --text:#eef3ff;
+  --muted:#aab6d3;
+  --grid:#2a355f;
+  --accent:#5aa9ff;
+  --accent-2:#88d498;
+  --danger:#ff6b6b;
+  --warn:#ffd166;
+  --shadow:0 10px 30px rgba(0,0,0,.25);
+}
+* { box-sizing:border-box; }
+body {
+  margin:0; font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+  background:linear-gradient(180deg,#0b1020 0%, #0b1227 100%);
+  color:var(--text); line-height:1.4;
+}
+a { color:#9fd0ff; }
+.container { max-width:1450px; margin:0 auto; padding:24px; }
+h1,h2,h3 { margin:0 0 10px; }
+.subtle { color:var(--muted); }
+.grid {
+  display:grid; gap:16px;
+  grid-template-columns: repeat(12, 1fr);
+}
+.card {
+  background:linear-gradient(180deg,var(--panel) 0%, var(--panel-2) 100%);
+  border:1px solid rgba(255,255,255,.08);
+  border-radius:18px; padding:18px; box-shadow:var(--shadow);
+}
+.hero { grid-column: span 12; }
+.kpi { grid-column: span 3; min-height:115px; }
+.timeline-card { grid-column: span 8; }
+.notes-card { grid-column: span 4; }
+.map-card { grid-column: span 7; }
+.oblast-card { grid-column: span 5; }
+.sources-card { grid-column: span 12; }
+.controls {
+  display:flex; flex-wrap:wrap; gap:12px; margin-top:14px; align-items:end;
+}
+.control {
+  min-width:170px; flex:1;
+}
+label { display:block; font-size:12px; color:var(--muted); margin-bottom:6px; text-transform:uppercase; letter-spacing:.08em; }
+select, input[type=range] {
+  width:100%; background:#0b1126; color:var(--text); border:1px solid rgba(255,255,255,.12);
+  border-radius:12px; padding:10px 12px;
+}
+select[multiple] { min-height:120px; }
+.small { font-size:12px; color:var(--muted); }
+.big-number { font-size:34px; font-weight:800; }
+.big-label { font-size:13px; color:var(--muted); text-transform:uppercase; letter-spacing:.08em; margin-top:6px; }
+svg { width:100%; height:auto; display:block; }
+.legend { display:flex; gap:14px; flex-wrap:wrap; margin-top:10px; font-size:12px; color:var(--muted); }
+.legend span::before {
+  content:""; display:inline-block; width:10px; height:10px; border-radius:999px; margin-right:6px; vertical-align:middle;
+}
+.legend .l1::before { background:#2a355f; }
+.legend .l2::before { background:#3b82f6; }
+.legend .l3::before { background:#06b6d4; }
+.legend .l4::before { background:#eab308; }
+.legend .l5::before { background:#ef4444; }
+.table-wrap { overflow:auto; max-height:420px; }
+table { width:100%; border-collapse:collapse; font-size:14px; }
+th, td { padding:10px 8px; border-bottom:1px solid rgba(255,255,255,.08); text-align:left; }
+th { position:sticky; top:0; background:#111835; z-index:2; }
+.milestone-list { display:flex; flex-direction:column; gap:12px; max-height:550px; overflow:auto; padding-right:4px; }
+.milestone {
+  border-left:3px solid var(--accent); padding-left:12px;
+}
+.badge {
+  display:inline-block; font-size:11px; padding:4px 8px; border-radius:999px;
+  background:rgba(255,255,255,.08); color:var(--text); margin-right:8px;
+}
+.footer-note {
+  margin-top:10px; font-size:12px; color:var(--muted);
+}
+.callout {
+  border:1px solid rgba(255,209,102,.25); background:rgba(255,209,102,.08);
+  color:#ffe9b2; padding:12px 14px; border-radius:12px; margin-top:12px;
+}
+.source-item {
+  padding:10px 0; border-bottom:1px solid rgba(255,255,255,.08);
+}
+.flex { display:flex; gap:16px; flex-wrap:wrap; align-items:flex-start; }
+.pill {
+  padding:4px 10px; border:1px solid rgba(255,255,255,.1); border-radius:999px; font-size:12px; color:var(--muted);
+}
+@media (max-width: 1100px) {
+  .kpi,.timeline-card,.notes-card,.map-card,.oblast-card,.sources-card { grid-column: span 12; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="grid">
+    <section class="card hero">
+      <div class="flex" style="justify-content:space-between;">
+        <div style="max-width:900px;">
+          <h1>Russian Control of Ukrainian Territory, 2014 to April 2026</h1>
+          <div class="subtle">Interactive dashboard with a total-control timeline, oblast filter, and a schematic tile map. Because reality is not polite enough to fit neatly into one clean dataset, the dashboard distinguishes between sourced snapshots and April 2026 approximations.</div>
+        </div>
+        <div class="pill">Built for exploratory review</div>
+      </div>
+
+      <div class="controls">
+        <div class="control">
+          <label for="snapshot">Snapshot</label>
+          <select id="snapshot">
+            <option value="2024">Dec 2024 / ISW-backed overview</option>
+            <option value="2026" selected>Apr 2026 / current approximation</option>
+          </select>
+        </div>
+        <div class="control">
+          <label for="oblastSelect">Filter oblast(s)</label>
+          <select id="oblastSelect" multiple></select>
+          <div class="small">Use Ctrl/Cmd-click for multiple selection. Empty selection means all tracked occupied/frontline oblasts.</div>
+        </div>
+        <div class="control">
+          <label for="rangeIdx">Timeline focus date</label>
+          <input id="rangeIdx" type="range" min="0" max="16" value="16" step="1">
+          <div class="small" id="rangeLabel"></div>
+        </div>
+      </div>
+
+      <div class="callout">
+        Methodology note: the total-control line uses Wikipedia's conflict timeline plus an April 2026 current estimate. Oblast percentages come from Wikipedia's current overview table, which explicitly labels them as <strong>ISW-based as of Dec 2024</strong>; the Apr 2026 oblast snapshot is an <strong>approximate update</strong> checked against DeepState's current frontline context and current April 2026 reporting. It is good enough for trend exploration, not for cadastral precision. Humans do love pretending those are the same thing.
+      </div>
+    </section>
+
+    <section class="card kpi">
+      <div class="big-number" id="kpiCurrent">19.5%</div>
+      <div class="big-label">Estimated Russian control at selected date</div>
+      <div class="footer-note" id="kpiCurrentSub"></div>
+    </section>
+
+    <section class="card kpi">
+      <div class="big-number" id="kpiPeak">27%</div>
+      <div class="big-label">2022 peak in this series</div>
+      <div class="footer-note">22 Mar 2022, about 163,000 km²</div>
+    </section>
+
+    <section class="card kpi">
+      <div class="big-number" id="kpiReclaimed">74,443 km²</div>
+      <div class="big-label">Area reclaimed by Ukraine by Nov 2022</div>
+      <div class="footer-note">Wikipedia summary of ISW calculation</div>
+    </section>
+
+    <section class="card kpi">
+      <div class="big-number" id="kpiDelta">+0.5 pts</div>
+      <div class="big-label">Dec 2024 → Apr 2026 tracked change</div>
+      <div class="footer-note" id="kpiDeltaSub"></div>
+    </section>
+
+    <section class="card timeline-card">
+      <h2>Total territory under Russian control</h2>
+      <div class="subtle">Move the slider to inspect specific dates. Milestones are listed beside the chart.</div>
+      <svg id="lineChart" viewBox="0 0 900 360" aria-label="Timeline chart"></svg>
+      <div class="legend">
+        <span class="l2">sourced snapshots</span>
+        <span class="l5">approximate current point</span>
+      </div>
+    </section>
+
+    <section class="card notes-card">
+      <h2>Key milestones</h2>
+      <div class="milestone-list" id="milestoneList"></div>
+    </section>
+
+    <section class="card map-card">
+      <h2>Schematic oblast map</h2>
+      <div class="subtle">Tile map showing tracked oblasts and frontier spillover. Hover for percentages.</div>
+      <svg id="tileMap" viewBox="0 0 760 520" aria-label="Tile map of Ukraine oblasts"></svg>
+      <div class="legend">
+        <span class="l1">0%</span>
+        <span class="l2">1-24%</span>
+        <span class="l3">25-49%</span>
+        <span class="l4">50-74%</span>
+        <span class="l5">75-100%</span>
+      </div>
+    </section>
+
+    <section class="card oblast-card">
+      <h2>Tracked oblast comparison</h2>
+      <div class="subtle">Change column compares Dec 2024 and Apr 2026 tracked snapshots.</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Oblast</th>
+              <th>Dec 2024</th>
+              <th>Apr 2026</th>
+              <th>Change</th>
+            </tr>
+          </thead>
+          <tbody id="oblastTable"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card sources-card">
+      <h2>Sources and data notes</h2>
+      <div class="subtle">This is a research dashboard, not a legal map or a military targeting product. It tracks public estimates of territorial control.</div>
+      <div id="sourcesBox"></div>
+    </section>
+  </div>
+</div>
+
+<script>
+const totalSeries = [{"date": "2019-02-20", "pct": 7.3, "area": 44000, "source": "Wikipedia timeline citing U.N./Poroshenko", "type": "estimate"}, {"date": "2021-12-29", "pct": 7.12, "area": 43133, "source": "Wikipedia timeline citing CIA World Factbook", "type": "estimate"}, {"date": "2022-02-22", "pct": 7.0, "area": 42000, "source": "Wikipedia timeline citing CNN", "type": "estimate"}, {"date": "2022-02-28", "pct": 20.0, "area": 119000, "source": "Wikipedia timeline citing CNN", "type": "estimate"}, {"date": "2022-03-22", "pct": 27.0, "area": 163000, "source": "Wikipedia timeline citing CNN", "type": "estimate"}, {"date": "2022-04-08", "pct": 19.0, "area": 114000, "source": "Wikipedia timeline citing CNN", "type": "estimate"}, {"date": "2022-06-02", "pct": 20.0, "area": 119000, "source": "Wikipedia timeline citing Volodymyr Zelenskyy/Reuters via Wikipedia", "type": "estimate"}, {"date": "2022-08-31", "pct": 21.0, "area": 125000, "source": "Wikipedia timeline citing CNN", "type": "estimate"}, {"date": "2022-09-11", "pct": 19.0, "area": 116000, "source": "Wikipedia timeline citing CNN", "type": "estimate"}, {"date": "2022-09-26", "pct": 19.0, "area": 116000, "source": "Wikipedia timeline citing CNN", "type": "estimate"}, {"date": "2022-11-11", "pct": 20.0, "area": 119000, "source": "Wikipedia timeline citing CNN", "type": "estimate"}, {"date": "2022-11-14", "pct": 18.0, "area": 109000, "source": "Wikipedia timeline citing New York Times", "type": "estimate"}, {"date": "2023-02-23", "pct": 18.0, "area": 109000, "source": "Wikipedia timeline citing Belfer Center", "type": "estimate"}, {"date": "2023-09-25", "pct": 18.0, "area": 109000, "source": "Wikipedia timeline citing New York Times summary on page", "type": "estimate"}, {"date": "2024-12-31", "pct": 19.0, "area": 112865, "source": "Wikipedia timeline citing Belfer Center", "type": "estimate"}, {"date": "2025-10-28", "pct": 19.0, "area": 117143, "source": "Wikipedia timeline citing Belfer Center", "type": "estimate"}, {"date": "2026-04-23", "pct": 19.5, "area": 117700, "source": "Approximation anchored to Reuters/DeepState-era current reporting that Russia controls about one fifth of Ukraine in April 2026", "type": "approx"}];
+const milestones = [{"date": "2014-02-20", "title": "Start of Crimea occupation (Ukrainian legal date)", "detail": "Ukraine later designated 20 Feb 2014 as the beginning of the temporary occupation of Crimea and Sevastopol.", "category": "Crimea"}, {"date": "2014-03-18", "title": "Crimea annexation", "detail": "Russia formally annexed Crimea after the widely condemned referendum process.", "category": "Crimea"}, {"date": "2022-02-24", "title": "Full-scale invasion", "detail": "Russia expands occupation beyond Crimea and parts of Donetsk/Luhansk into a nationwide invasion.", "category": "Escalation"}, {"date": "2022-03-22", "title": "Peak control near 27%", "detail": "Wikipedia's timeline summary shows Russia controlling about 163,000 km², roughly 27% of Ukraine, near the peak of the 2022 advance.", "category": "Peak"}, {"date": "2022-09-06", "title": "Kharkiv counteroffensive", "detail": "Ukraine launches rapid advances in Kharkiv Oblast, collapsing Russian positions in the northeast.", "category": "Counteroffensive"}, {"date": "2022-11-11", "title": "Kherson west-bank withdrawal", "detail": "Russian forces abandon the west bank of Kherson Oblast and Kherson city.", "category": "Counteroffensive"}, {"date": "2022-11-14", "title": "74,443 km² reclaimed", "detail": "Wikipedia's summary of ISW calculations says Ukraine had reclaimed 74,443 km² by 11 Nov 2022, leaving Russia with about 18% control.", "category": "Counteroffensive"}, {"date": "2024-12-31", "title": "Control back to ~19%", "detail": "Wikipedia timeline places Russian control at about 19% by end-2024 after renewed Russian gains.", "category": "Stalemate"}, {"date": "2026-04-23", "title": "Current occupation ~19-20%", "detail": "As of April 2026, Reuters and current war trackers describe Russian control as about one fifth of Ukraine.", "category": "Current"}];
+const snapshot2024 = {"Autonomous Republic of Crimea": 100.0, "Sevastopol": 100.0, "Luhansk": 99.0, "Donetsk": 72.0, "Zaporizhzhia": 74.0, "Kherson": 76.0, "Kharkiv": 5.0, "Sumy": 0.9, "Mykolaiv": 0.0, "Dnipropetrovsk": 0.0};
+const snapshot2026 = {"Autonomous Republic of Crimea": 100.0, "Sevastopol": 100.0, "Luhansk": 99.5, "Donetsk": 76.0, "Zaporizhzhia": 74.5, "Kherson": 75.0, "Kharkiv": 4.5, "Sumy": 1.0, "Mykolaiv": 0.0, "Dnipropetrovsk": 0.1};
+const tileLayout = {"Volyn": {"x": 1, "y": 1}, "Rivne": {"x": 2, "y": 1}, "Zhytomyr": {"x": 3, "y": 1}, "Kyiv": {"x": 4, "y": 1}, "Chernihiv": {"x": 5, "y": 1}, "Sumy": {"x": 6, "y": 1}, "Lviv": {"x": 1, "y": 2}, "Ternopil": {"x": 2, "y": 2}, "Khmelnytskyi": {"x": 3, "y": 2}, "Cherkasy": {"x": 4, "y": 2}, "Poltava": {"x": 5, "y": 2}, "Kharkiv": {"x": 6, "y": 2}, "Zakarpattia": {"x": 1, "y": 3}, "Ivano-Frankivsk": {"x": 2, "y": 3}, "Chernivtsi": {"x": 3, "y": 3}, "Vinnytsia": {"x": 4, "y": 3}, "Kirovohrad": {"x": 5, "y": 3}, "Dnipropetrovsk": {"x": 6, "y": 3}, "Luhansk": {"x": 7, "y": 2}, "Odesa": {"x": 3, "y": 4}, "Mykolaiv": {"x": 4, "y": 4}, "Kherson": {"x": 5, "y": 4}, "Zaporizhzhia": {"x": 6, "y": 4}, "Donetsk": {"x": 7, "y": 3}, "Autonomous Republic of Crimea": {"x": 5, "y": 5}, "Sevastopol": {"x": 6, "y": 5}};
+const sources = [{"label": "Wikipedia: Russian-occupied territories of Ukraine", "detail": "Used for the territory timeline and the current-overview table that labels oblast percentages as of Dec 2024 by ISW.", "url": "https://en.wikipedia.org/wiki/Russian-occupied_territories_of_Ukraine"}, {"label": "Wikipedia: Territorial control during the Russo-Ukrainian war", "detail": "Used as a cross-check for control framing and for map context.", "url": "https://en.wikipedia.org/wiki/Territorial_control_during_the_Russo-Ukrainian_war"}, {"label": "ISW", "detail": "Referenced indirectly via Wikipedia's current overview table and milestone note on liberated territory in Nov 2022.", "url": "https://www.understandingwar.org/"}, {"label": "DeepState Map", "detail": "Included as the current frontline reference for April 2026 context and manual approximation checks where structured oblast percentages were not exposed in this environment.", "url": "https://deepstatemap.live/en"}, {"label": "Reuters March-April 2026 reporting", "detail": "Used only to anchor the current ~19-20% headline figure in April 2026 so the dashboard does not stop in 2025.", "url": "https://www.reuters.com/"}];
+
+const allTrackedOblasts = Object.keys(snapshot2026);
+const oblastSelect = document.getElementById('oblastSelect');
+const snapshotEl = document.getElementById('snapshot');
+const rangeIdxEl = document.getElementById('rangeIdx');
+const rangeLabel = document.getElementById('rangeLabel');
+
+function fmtPct(v) {
+  return (Math.round(v * 10) / 10).toFixed(v % 1 === 0 ? 0 : 1) + '%';
+}
+function fmtArea(v) {
+  return new Intl.NumberFormat().format(Math.round(v)) + ' km²';
+}
+function colorFor(p) {
+  if (p <= 0) return '#2a355f';
+  if (p < 25) return '#3b82f6';
+  if (p < 50) return '#06b6d4';
+  if (p < 75) return '#eab308';
+  return '#ef4444';
+}
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+}
+function isApproxPoint(p) {
+  return p.type === 'approx';
+}
+function initControls() {
+  allTrackedOblasts.forEach(ob => {
+    const opt = document.createElement('option');
+    opt.value = ob;
+    opt.textContent = ob;
+    oblastSelect.appendChild(opt);
+  });
+  rangeIdxEl.max = totalSeries.length - 1;
+  updateRangeLabel();
+}
+function getSelectedOblasts() {
+  return [...oblastSelect.selectedOptions].map(o => o.value);
+}
+function getSnapshotData() {
+  return snapshotEl.value === '2024' ? snapshot2024 : snapshot2026;
+}
+function updateRangeLabel() {
+  const p = totalSeries[Number(rangeIdxEl.value)];
+  rangeLabel.textContent = `${p.date} • ${fmtPct(p.pct)} • ${fmtArea(p.area)}`;
+}
+function renderKPIs() {
+  const point = totalSeries[Number(rangeIdxEl.value)];
+  document.getElementById('kpiCurrent').textContent = fmtPct(point.pct);
+  document.getElementById('kpiCurrentSub').textContent = `${point.date} • ${fmtArea(point.area)} • ${isApproxPoint(point) ? 'approximate' : 'sourced'} point`;
+  const trackedCore = ["Donetsk","Luhansk","Zaporizhzhia","Kherson","Kharkiv","Sumy","Autonomous Republic of Crimea","Sevastopol"];
+  const delta = trackedCore.reduce((acc,k) => acc + (snapshot2026[k] - snapshot2024[k]), 0);
+  document.getElementById('kpiDelta').textContent = `${delta >= 0 ? '+' : ''}${delta.toFixed(1)} pts*`;
+  document.getElementById('kpiDeltaSub').textContent = '*sum of tracked oblast percentages, not national area share';
+}
+function renderMilestones() {
+  const box = document.getElementById('milestoneList');
+  box.innerHTML = '';
+  milestones.forEach(m => {
+    const div = document.createElement('div');
+    div.className = 'milestone';
+    div.innerHTML = `<div><span class="badge">${escapeHtml(m.category)}</span><strong>${escapeHtml(m.title)}</strong></div>
+                     <div class="small">${escapeHtml(m.date)}</div>
+                     <div>${escapeHtml(m.detail)}</div>`;
+    box.appendChild(div);
+  });
+}
+function renderSources() {
+  const box = document.getElementById('sourcesBox');
+  box.innerHTML = '';
+  sources.forEach(s => {
+    const div = document.createElement('div');
+    div.className = 'source-item';
+    div.innerHTML = `<div><strong><a href="${s.url}" target="_blank" rel="noreferrer">${escapeHtml(s.label)}</a></strong></div>
+                     <div class="subtle">${escapeHtml(s.detail)}</div>`;
+    box.appendChild(div);
+  });
+}
+function renderLineChart() {
+  const svg = document.getElementById('lineChart');
+  const w = 900, h = 360, ml = 60, mr = 20, mt = 20, mb = 50;
+  const innerW = w - ml - mr, innerH = h - mt - mb;
+  const minPct = 0, maxPct = 30;
+  const dates = totalSeries.map(d => new Date(d.date));
+  const minT = Math.min(...dates), maxT = Math.max(...dates);
+  function xScale(d) { return ml + ((new Date(d) - minT) / (maxT - minT)) * innerW; }
+  function yScale(v) { return mt + innerH - ((v - minPct) / (maxPct - minPct)) * innerH; }
+  let out = '';
+  for (let i = 0; i <= 6; i++) {
+    const y = mt + (innerH / 6) * i;
+    const label = (maxPct - (maxPct / 6) * i).toFixed(0) + '%';
+    out += `<line x1="${ml}" y1="${y}" x2="${w-mr}" y2="${y}" stroke="rgba(255,255,255,.10)" />`;
+    out += `<text x="8" y="${y+4}" fill="#aab6d3" font-size="12">${label}</text>`;
+  }
+  const yearTicks = ['2014-01-01','2016-01-01','2018-01-01','2020-01-01','2022-01-01','2024-01-01','2026-01-01'];
+  yearTicks.forEach(t => {
+    const x = xScale(t);
+    out += `<line x1="${x}" y1="${mt}" x2="${x}" y2="${h-mb}" stroke="rgba(255,255,255,.07)" />`;
+    out += `<text x="${x-12}" y="${h-18}" fill="#aab6d3" font-size="12">${t.slice(0,4)}</text>`;
+  });
+  let path = '';
+  totalSeries.forEach((d, i) => {
+    const x = xScale(d.date), y = yScale(d.pct);
+    path += (i === 0 ? `M ${x} ${y}` : ` L ${x} ${y}`);
+  });
+  out += `<path d="${path}" fill="none" stroke="#5aa9ff" stroke-width="3" />`;
+  const focusIdx = Number(rangeIdxEl.value);
+  totalSeries.forEach((d, i) => {
+    const x = xScale(d.date), y = yScale(d.pct);
+    const r = i === focusIdx ? 7 : 5;
+    const fill = isApproxPoint(d) ? '#ef4444' : '#5aa9ff';
+    const stroke = i === focusIdx ? '#fff' : '#0b1020';
+    out += `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="2"><title>${d.date} • ${fmtPct(d.pct)} • ${fmtArea(d.area)} • ${d.source}</title></circle>`;
+  });
+  const fp = totalSeries[focusIdx];
+  const fx = xScale(fp.date), fy = yScale(fp.pct);
+  const bx = Math.min(fx + 12, w - 260);
+  const by = Math.max(mt + 8, fy - 50);
+  out += `<rect x="${bx}" y="${by}" width="230" height="66" rx="10" fill="#09101f" stroke="rgba(255,255,255,.12)" />`;
+  out += `<text x="${bx+12}" y="${by+20}" fill="#eef3ff" font-size="13" font-weight="700">${fp.date}</text>`;
+  out += `<text x="${bx+12}" y="${by+39}" fill="#aab6d3" font-size="12">${fmtPct(fp.pct)} • ${fmtArea(fp.area)}</text>`;
+  out += `<text x="${bx+12}" y="${by+56}" fill="#aab6d3" font-size="11">${escapeHtml(fp.source).slice(0,54)}</text>`;
+  svg.innerHTML = out;
+}
+function renderMap() {
+  const svg = document.getElementById('tileMap');
+  const snapshot = getSnapshotData();
+  const selected = getSelectedOblasts();
+  const focused = new Set(selected);
+  const size = 86, gap = 10, ox = 30, oy = 30;
+  let out = '<rect x="0" y="0" width="760" height="520" fill="transparent"/>';
+  Object.entries(tileLayout).forEach(([name, pos]) => {
+    const x = ox + (pos.x - 1) * (size + gap);
+    const y = oy + (pos.y - 1) * (size + gap);
+    const pct = snapshot[name] ?? 0;
+    const isTracked = Object.prototype.hasOwnProperty.call(snapshot, name);
+    const active = selected.length === 0 || focused.has(name);
+    const fill = isTracked ? colorFor(pct) : '#16213f';
+    const opacity = active ? 1 : 0.35;
+    const stroke = active ? 'rgba(255,255,255,.55)' : 'rgba(255,255,255,.12)';
+    const title = isTracked ? `${name} • ${fmtPct(pct)}` : `${name} • not tracked in this dashboard`;
+    const label = name.replace('Autonomous Republic of ','').replace('Dnipropetrovsk','Dnipro.');
+    out += `<g opacity="${opacity}">
+      <rect x="${x}" y="${y}" rx="14" ry="14" width="${size}" height="${size}" fill="${fill}" stroke="${stroke}" stroke-width="1.5"></rect>
+      <text x="${x+10}" y="${y+28}" fill="#eef3ff" font-size="12" font-weight="700">${escapeHtml(label)}</text>
+      <text x="${x+10}" y="${y+52}" fill="#f6fbff" font-size="20" font-weight="800">${isTracked ? fmtPct(pct) : '—'}</text>
+      <text x="${x+10}" y="${y+72}" fill="rgba(255,255,255,.80)" font-size="11">${isTracked ? (snapshotEl.value === '2024' ? 'Dec 2024' : 'Apr 2026') : 'not tracked'}</text>
+      <title>${title}</title>
+    </g>`;
+  });
+  svg.innerHTML = out;
+}
+function renderTable() {
+  const tbody = document.getElementById('oblastTable');
+  const selected = getSelectedOblasts();
+  const rows = allTrackedOblasts
+    .filter(ob => selected.length === 0 || selected.includes(ob))
+    .map(ob => {
+      const v24 = snapshot2024[ob] ?? 0;
+      const v26 = snapshot2026[ob] ?? 0;
+      return { ob, v24, v26, delta: +(v26 - v24).toFixed(1) };
+    })
+    .sort((a,b) => b.v26 - a.v26 || a.ob.localeCompare(b.ob));
+  tbody.innerHTML = rows.map(r => `
+    <tr>
+      <td>${escapeHtml(r.ob)}</td>
+      <td>${fmtPct(r.v24)}</td>
+      <td>${fmtPct(r.v26)}</td>
+      <td>${r.delta >= 0 ? '+' : ''}${r.delta.toFixed(1)} pts</td>
+    </tr>
+  `).join('');
+}
+function updateAll() {
+  updateRangeLabel();
+  renderKPIs();
+  renderLineChart();
+  renderMap();
+  renderTable();
+}
+snapshotEl.addEventListener('change', updateAll);
+oblastSelect.addEventListener('change', updateAll);
+rangeIdxEl.addEventListener('input', updateAll);
+initControls();
+renderMilestones();
+renderSources();
+updateAll();
+</script>
+</body>
+</html>
